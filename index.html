@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chesscom Ultimate Stats (by avinashuuuu)</title>
+  <meta name="description" content="Check your Chess.com statistics and discover the highest rated players you have beaten across all game formats.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Header Banner -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fa-solid fa-chess-knight logo-icon"></i>
+          <div>
+            <h1>Chesscom <span>Ultimate Stats</span></h1>
+            <p>(by avinashuuuu) &bull; Player Stats & Highest-Rated Defeats Finder</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge live-badge"><i class="fa-solid fa-bolt"></i> Live Chess.com API</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+      <!-- Search & Controls Section -->
+      <section class="search-section">
+        <div class="search-card">
+          <div class="search-header">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> Enter Chess.com Username</h2>
+            <p>Type your username below to fetch ratings, stats, and search game archives for your biggest victories!</p>
+          </div>
+          
+          <form id="search-form" class="search-form">
+            <div class="input-group">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input type="text" id="username-input" placeholder="e.g. Hikaru, GothamChess, or your username" required autocomplete="off" spellcheck="false">
+              <button type="submit" id="search-btn" class="btn btn-primary">
+                <i class="fa-solid fa-trophy"></i>
+                <span>Find Stats & Giants</span>
+              </button>
+            </div>
+            
+            <div class="search-options">
+              <div class="option-item">
+                <label for="scan-depth"><i class="fa-solid fa-layer-group"></i> Archive Scan Depth:</label>
+                <select id="scan-depth">
+                  <option value="12" selected>Last 12 Months (Fast & Recommended)</option>
+                  <option value="24">Last 24 Months</option>
+                  <option value="0">Full Account History (All Time - May take longer)</option>
+                </select>
+              </div>
+              <div class="option-item">
+                <label for="min-time-class"><i class="fa-solid fa-filter"></i> Target Formats:</label>
+                <select id="min-time-class">
+                  <option value="all" selected>All Formats (Bullet, Blitz, Rapid, Daily)</option>
+                  <option value="standard">Standard Formats Only</option>
+                </select>
+              </div>
+            </div>
+          </form>
+
+          <!-- Quick Samples -->
+          <div class="quick-samples">
+            <span>Try sample players:</span>
+            <button class="sample-btn" data-username="Hikaru">Hikaru</button>
+            <button class="sample-btn" data-username="GothamChess">GothamChess</button>
+            <button class="sample-btn" data-username="Naroditsky">Naroditsky</button>
+            <button class="sample-btn" data-username="EricHansen">EricHansen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress & Loading Indicator -->
+      <section id="progress-section" class="progress-section hidden">
+        <div class="progress-card">
+          <div class="progress-header">
+            <div class="spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+            <div class="progress-title-wrap">
+              <h3 id="progress-status-title">Fetching Player Profile...</h3>
+              <p id="progress-status-desc">Connecting to Chess.com servers</p>
+            </div>
+          </div>
+          <div class="progress-bar-container">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-stats">
+            <span id="progress-count"><i class="fa-solid fa-chess-board"></i> 0 games scanned</span>
+            <span id="progress-percent">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <div id="error-card" class="error-card hidden">
+        <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+        <div class="error-content">
+          <h3 id="error-title">Player Not Found</h3>
+          <p id="error-message">Could not retrieve information for this username. Please check for typos and try again.</p>
+        </div>
+      </div>
+
+      <!-- Dashboard Results -->
+      <div id="dashboard-results" class="dashboard-results hidden">
+        
+        <!-- Player Profile Header Card -->
+        <section class="profile-card">
+          <div class="profile-main">
+            <div class="avatar-container">
+              <img id="player-avatar" src="https://www.chess.com/bundles/web/images/user-image.svg" alt="Player Avatar">
+              <span id="player-status-badge" class="status-badge">ONLINE</span>
+            </div>
+            <div class="profile-info">
+              <div class="profile-title-row">
+                <span id="player-title" class="title-badge hidden">GM</span>
+                <h2 id="player-username">Username</h2>
+                <a id="player-profile-link" href="#" target="_blank" rel="noopener" class="profile-external-link" title="Open Chess.com Profile">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+              </div>
+              <p id="player-name" class="player-real-name">Real Name</p>
+              <div class="profile-meta">
+                <span><i class="fa-solid fa-calendar-day"></i> Joined: <strong id="player-joined">Jan 2020</strong></span>
+                <span><i class="fa-solid fa-clock"></i> Last Online: <strong id="player-last-online">Just now</strong></span>
+                <span id="player-followers-wrap"><i class="fa-solid fa-users"></i> Followers: <strong id="player-followers">0</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-quick-stats">
+            <div class="quick-stat-box">
+              <span class="qs-label">Total Archives</span>
+              <span class="qs-value" id="qs-archives">0</span>
+            </div>
+            <div class="quick-stat-box">
+              <span class="qs-label">Games Analyzed</span>
+              <span class="qs-value" id="qs-games">0</span>
+            </div>
+            <div class="quick-stat-box">
+              <span class="qs-label">Total Victories</span>
+              <span class="qs-value highlight-win" id="qs-wins">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ULTIMATE GIANT SLAYER CHAMPION BANNER -->
+        <section class="ultimate-champion-section">
+          <div class="section-title">
+            <i class="fa-solid fa-crown champion-icon"></i>
+            <h2>Ultimate Giant Slayer Trophy</h2>
+            <p>Highest-rated player ever defeated by this account in recorded archives</p>
+          </div>
+
+          <div id="ultimate-trophy-card" class="ultimate-trophy-card">
+            <div class="trophy-glow"></div>
+            <div class="trophy-content">
+              <div class="trophy-badge-large">
+                <i class="fa-solid fa-trophy"></i>
+                <span>RECORD VICTORY</span>
+              </div>
+              
+              <div class="trophy-player-showcase">
+                <div class="victim-badge">
+                  <span class="victim-label">HIGHEST RATED VICTIM</span>
+                  <h3 id="ultimate-victim-name">--</h3>
+                  <div class="rating-pill">
+                    <i class="fa-solid fa-fire"></i>
+                    <span id="ultimate-victim-rating">0</span> ELO
+                  </div>
+                </div>
+
+                <div class="vs-divider">
+                  <span>VS</span>
+                </div>
+
+                <div class="user-victory-badge">
+                  <span class="victory-label">VICTORY DETAILS</span>
+                  <div class="detail-row"><i class="fa-solid fa-chess"></i> Format: <strong id="ultimate-format">--</strong></div>
+                  <div class="detail-row"><i class="fa-solid fa-hand-fist"></i> Method: <strong id="ultimate-method">--</strong></div>
+                  <div class="detail-row"><i class="fa-solid fa-circle-dot"></i> Color: <strong id="ultimate-color">--</strong></div>
+                  <div class="detail-row"><i class="fa-solid fa-calendar"></i> Date: <strong id="ultimate-date">--</strong></div>
+                </div>
+              </div>
+
+              <div class="trophy-footer">
+                <div class="user-rating-at-time">
+                  <span>User rating during match: <strong id="ultimate-user-rating">--</strong></span>
+                </div>
+                <a id="ultimate-game-link" href="#" target="_blank" rel="noopener" class="btn btn-gold">
+                  <i class="fa-solid fa-chess-board"></i> View Winning Game on Chess.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FORMAT HIGHEST-RATED DEFEATS (BULLET, BLITZ, RAPID, DAILY) -->
+        <section class="format-giants-section">
+          <div class="section-title">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h2>Format Giant Killers</h2>
+            <p>Highest-rated opponent defeated in each individual game mode</p>
+          </div>
+
+          <div class="giants-grid">
+            <!-- Bullet Giant Card -->
+            <div class="giant-card bullet-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-bolt format-icon bullet-color"></i>
+                  <div>
+                    <h3>Bullet Giant</h3>
+                    <span>1 min & Bullet games</span>
+                  </div>
+                </div>
+                <span class="format-badge bullet-bg">Bullet</span>
+              </div>
+              <div class="card-body" id="giant-bullet-body">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Blitz Giant Card -->
+            <div class="giant-card blitz-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-bolt-lightning format-icon blitz-color"></i>
+                  <div>
+                    <h3>Blitz Giant</h3>
+                    <span>3 - 5 min games</span>
+                  </div>
+                </div>
+                <span class="format-badge blitz-bg">Blitz</span>
+              </div>
+              <div class="card-body" id="giant-blitz-body">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Rapid Giant Card -->
+            <div class="giant-card rapid-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-stopwatch format-icon rapid-color"></i>
+                  <div>
+                    <h3>Rapid Giant</h3>
+                    <span>10+ min games</span>
+                  </div>
+                </div>
+                <span class="format-badge rapid-bg">Rapid</span>
+              </div>
+              <div class="card-body" id="giant-rapid-body">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Daily Giant Card -->
+            <div class="giant-card daily-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-calendar-days format-icon daily-color"></i>
+                  <div>
+                    <h3>Daily Giant</h3>
+                    <span>Correspondence games</span>
+                  </div>
+                </div>
+                <span class="format-badge daily-bg">Daily</span>
+              </div>
+              <div class="card-body" id="giant-daily-body">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOP 10 MOST PLAYED OPPONENTS (RIVALS) SECTION -->
+        <section class="most-played-section">
+          <div class="section-title">
+            <i class="fa-solid fa-handshake-angle"></i>
+            <h2>Top 10 Most Played Opponents (Rivals)</h2>
+            <p>The players you have faced the most times in your recorded archives</p>
+          </div>
+
+          <div id="most-played-container" class="most-played-wrapper">
+            <!-- Injected dynamically via app.js -->
+          </div>
+        </section>
+
+        <!-- CURRENT PLAYER STATS & RATINGS OVERVIEW -->
+        <section class="stats-overview-section">
+          <div class="section-title">
+            <i class="fa-solid fa-chart-simple"></i>
+            <h2>Current Rating & Record Overview</h2>
+            <p>Official Chess.com ratings, peak rating records, and W/L/D ratios</p>
+          </div>
+
+          <div class="stats-grid" id="stats-cards-grid">
+            <!-- Injected dynamically via app.js -->
+          </div>
+        </section>
+
+        <!-- TOP 5 BIGGEST DEFEATS HALL OF FAME -->
+        <section class="top-defeats-section">
+          <div class="section-title">
+            <i class="fa-solid fa-list-ol"></i>
+            <h2>Top Scalps & Notable Victories</h2>
+            <p>Your top 5 highest-rated victories for each format</p>
+          </div>
+
+          <div class="tab-controls">
+            <button class="tab-btn active" data-tab="tab-all">All Formats</button>
+            <button class="tab-btn" data-tab="tab-blitz">⚡ Blitz</button>
+            <button class="tab-btn" data-tab="tab-rapid">⏱️ Rapid</button>
+            <button class="tab-btn" data-tab="tab-bullet">🚀 Bullet</button>
+            <button class="tab-btn" data-tab="tab-daily">📅 Daily</button>
+          </div>
+
+          <div class="tab-content-container">
+            <div id="tab-all" class="tab-pane active">
+              <div class="defeats-table-wrapper" id="top-defeats-all"></div>
+            </div>
+            <div id="tab-blitz" class="tab-pane">
+              <div class="defeats-table-wrapper" id="top-defeats-blitz"></div>
+            </div>
+            <div id="tab-rapid" class="tab-pane">
+              <div class="defeats-table-wrapper" id="top-defeats-rapid"></div>
+            </div>
+            <div id="tab-bullet" class="tab-pane">
+              <div class="defeats-table-wrapper" id="top-defeats-bullet"></div>
+            </div>
+            <div id="tab-daily" class="tab-pane">
+              <div class="defeats-table-wrapper" id="top-defeats-daily"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Chesscom Ultimate Stats (by avinashuuuu) &bull; Powered by the official Chess.com Public API</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
